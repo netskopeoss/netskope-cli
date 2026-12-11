@@ -102,7 +102,7 @@ def _ssl_suggestion() -> str:
         lines.append(f'    export NETSKOPE_CA_BUNDLE="{detected}"')
         lines.append("")
         lines.append("  Option 2 — Set it in your CLI profile:")
-        lines.append(f"    netskope config set ca_bundle {detected}")
+        lines.append(f"    netskope config set-ca-bundle \"{detected}\"")
     else:
         lines.append("  Option 1 — Find and export the Netskope CA certificate:")
         if sys.platform == "darwin":
@@ -114,7 +114,7 @@ def _ssl_suggestion() -> str:
         lines.append('    export NETSKOPE_CA_BUNDLE="/path/to/nscacert.pem"')
         lines.append("")
         lines.append("  Option 2 — Set it in your CLI profile:")
-        lines.append("    netskope config set ca_bundle /path/to/nscacert.pem")
+        lines.append("    netskope config set-ca-bundle \"/path/to/nscacert.pem\"")
 
     lines.append("")
     lines.append("  Option 3 — Use the combined system + Netskope CA bundle:")
