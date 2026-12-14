@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import ssl
 from collections.abc import Coroutine
 from dataclasses import dataclass
 from typing import Any
@@ -51,7 +52,13 @@ def _build_client(ctx: typer.Context) -> tuple[NetskopeClient, str]:
 
 
 async def _fetch_event_count(
-    base_url: str, headers: dict, path: str, params: dict, errors: list[str] | None = None, cookies: dict | None = None
+    base_url: str,
+    headers: dict,
+    path: str,
+    params: dict,
+    errors: list[str] | None = None,
+    cookies: dict | None = None,
+    verify: bool | ssl.SSLContext = True,
 ) -> EventCount:
     """Fetch an event count from a datasearch endpoint.
 
@@ -62,7 +69,9 @@ async def _fetch_event_count(
     import httpx
 
     try:
-        async with httpx.AsyncClient(base_url=base_url, headers=headers, cookies=cookies, timeout=60) as c:
+        async with httpx.AsyncClient(
+            base_url=base_url, headers=headers, cookies=cookies, timeout=60, verify=verify
+        ) as c:
             resp = await c.get(path, params=params)
             if resp.status_code != 200:
                 if errors is not None:
@@ -82,13 +91,21 @@ async def _fetch_event_count(
 
 
 async def _fetch_resource_total(
-    base_url: str, headers: dict, path: str, params: dict, errors: list[str] | None = None, cookies: dict | None = None
+    base_url: str,
+    headers: dict,
+    path: str,
+    params: dict,
+    errors: list[str] | None = None,
+    cookies: dict | None = None,
+    verify: bool | ssl.SSLContext = True,
 ) -> int | None:
     """Fetch total from a resource endpoint that returns a 'total' field."""
     import httpx
 
     try:
-        async with httpx.AsyncClient(base_url=base_url, headers=headers, cookies=cookies, timeout=60) as c:
+        async with httpx.AsyncClient(
+            base_url=base_url, headers=headers, cookies=cookies, timeout=60, verify=verify
+        ) as c:
             resp = await c.get(path, params=params)
             if resp.status_code != 200:
                 if errors is not None:
@@ -110,14 +127,20 @@ async def _fetch_resource_total(
 
 
 async def _fetch_publishers(
-    base_url: str, headers: dict, errors: list[str] | None = None, cookies: dict | None = None
+    base_url: str,
+    headers: dict,
+    errors: list[str] | None = None,
+    cookies: dict | None = None,
+    verify: bool | ssl.SSLContext = True,
 ) -> dict[str, Any]:
     """Fetch publisher list with status breakdown."""
     import httpx
 
     result: dict[str, Any] = {"total": None, "connected": None, "not_connected": None}
     try:
-        async with httpx.AsyncClient(base_url=base_url, headers=headers, cookies=cookies, timeout=60) as c:
+        async with httpx.AsyncClient(
+            base_url=base_url, headers=headers, cookies=cookies, timeout=60, verify=verify
+        ) as c:
             resp = await c.get("/api/v2/infrastructure/publishers", params={"limit": 500, "offset": 0})
             if resp.status_code != 200:
                 if errors is not None:
@@ -144,6 +167,7 @@ async def _fetch_list_count(
     errors: list[str] | None = None,
     cookies: dict | None = None,
     count_key: str | None = None,
+    verify: bool | ssl.SSLContext = True,
 ) -> int | None:
     """Fetch a count from an endpoint that returns a list or total field.
 
@@ -153,7 +177,9 @@ async def _fetch_list_count(
     import httpx
 
     try:
-        async with httpx.AsyncClient(base_url=base_url, headers=headers, cookies=cookies, timeout=60) as c:
+        async with httpx.AsyncClient(
+            base_url=base_url, headers=headers, cookies=cookies, timeout=60, verify=verify
+        ) as c:
             resp = await c.get(path, params=params)
             if resp.status_code != 200:
                 if errors is not None:
@@ -178,13 +204,19 @@ async def _fetch_list_count(
 
 
 async def _fetch_ips_enabled(
-    base_url: str, headers: dict, errors: list[str] | None = None, cookies: dict | None = None
+    base_url: str,
+    headers: dict,
+    errors: list[str] | None = None,
+    cookies: dict | None = None,
+    verify: bool | ssl.SSLContext = True,
 ) -> bool | None:
     """Check whether IPS is enabled on the tenant."""
     import httpx
 
     try:
-        async with httpx.AsyncClient(base_url=base_url, headers=headers, cookies=cookies, timeout=60) as c:
+        async with httpx.AsyncClient(
+            base_url=base_url, headers=headers, cookies=cookies, timeout=60, verify=verify
+        ) as c:
             resp = await c.get("/api/v2/ips/status")
             if resp.status_code != 200:
                 if errors is not None:
@@ -208,6 +240,7 @@ async def _gather_status(
     time_params: dict,
     cookies: dict | None = None,
     extended: bool = False,
+    verify: bool | ssl.SSLContext = True,
 ) -> tuple[dict[str, Any], list[str]]:
     """Run all API calls concurrently and return (metrics, errors)."""
     event_types = ["alert", "application", "network", "page", "incident"]
@@ -219,19 +252,35 @@ async def _gather_status(
     for etype in event_types:
         tasks.append(
             _fetch_event_count(
-                base_url, headers, f"/api/v2/events/datasearch/{etype}", event_params, errors, cookies=cookies
+                base_url,
+                headers,
+                f"/api/v2/events/datasearch/{etype}",
+                event_params,
+                errors,
+                cookies=cookies,
+                verify=verify,
             )
         )
     # Publishers (full detail)
-    tasks.append(_fetch_publishers(base_url, headers, errors, cookies=cookies))
+    tasks.append(_fetch_publishers(base_url, headers, errors, cookies=cookies, verify=verify))
     # Private apps total
     tasks.append(
         _fetch_resource_total(
-            base_url, headers, "/api/v2/steering/apps/private", {"limit": 1, "offset": 0}, errors, cookies=cookies
+            base_url,
+            headers,
+            "/api/v2/steering/apps/private",
+            {"limit": 1, "offset": 0},
+            errors,
+            cookies=cookies,
+            verify=verify,
         )
     )
     # Users total
-    tasks.append(_fetch_resource_total(base_url, headers, "/api/v2/scim/Users", {"count": 1}, errors, cookies=cookies))
+    tasks.append(
+        _fetch_resource_total(
+            base_url, headers, "/api/v2/scim/Users", {"count": 1}, errors, cookies=cookies, verify=verify
+        )
+    )
 
     # Extended metrics
     ext_keys: list[str] = []
@@ -246,10 +295,12 @@ async def _gather_status(
         for key, path, params, count_key in ext_endpoints:
             ext_keys.append(key)
             tasks.append(
-                _fetch_list_count(base_url, headers, path, params, errors, cookies=cookies, count_key=count_key)
+                _fetch_list_count(
+                    base_url, headers, path, params, errors, cookies=cookies, count_key=count_key, verify=verify
+                )
             )
         ext_keys.append("ips_enabled")
-        tasks.append(_fetch_ips_enabled(base_url, headers, errors, cookies=cookies))
+        tasks.append(_fetch_ips_enabled(base_url, headers, errors, cookies=cookies, verify=verify))
 
     results = await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -499,7 +550,7 @@ def status(
 
     with spinner("Fetching tenant status...", no_color=no_color):
         metrics, errors = asyncio.run(
-            _gather_status(base_url, headers, time_params, cookies=cookies, extended=extended)
+            _gather_status(base_url, headers, time_params, cookies=cookies, extended=extended, verify=client._verify)
         )
 
     if errors:

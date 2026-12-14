@@ -230,13 +230,13 @@ def search_docs(
 
     # Resolve CA bundle so the request honours custom certificates (e.g. Netskope
     # SSL inspection).
-    from netskope_cli.core.config import get_ca_bundle
+    from netskope_cli.core.config import create_ssl_context, get_ca_bundle
 
     state = ctx.obj
     ca_bundle = get_ca_bundle(profile=state.profile if state else None)
     ssl_verify: bool | ssl.SSLContext = True
     if ca_bundle:
-        ssl_verify = ssl.create_default_context(cafile=ca_bundle)
+        ssl_verify = create_ssl_context(ca_bundle)
 
     algolia_key = os.environ.get("NETSKOPE_ALGOLIA_KEY", "") or _resolve_search_config()
 

@@ -82,9 +82,15 @@ def _write_cache(latest_version: str) -> None:
 def _fetch_latest_version() -> None:
     """Fetch the latest version from PyPI and write to cache. Never raises."""
     try:
+        import ssl
+
         import httpx
 
-        resp = httpx.get(_PYPI_URL, timeout=_FETCH_TIMEOUT, follow_redirects=True)
+        from netskope_cli.core.config import create_ssl_context, get_ca_bundle
+
+        ca_bundle = get_ca_bundle()
+        verify: bool | ssl.SSLContext = create_ssl_context(ca_bundle) if ca_bundle else True
+        resp = httpx.get(_PYPI_URL, timeout=_FETCH_TIMEOUT, follow_redirects=True, verify=verify)
         resp.raise_for_status()
         latest = resp.json()["info"]["version"]
         _write_cache(latest)

@@ -747,7 +747,15 @@ def _tenant_cmd(ctx: typer.Context) -> None:
     # API connectivity check
     api_status = "unknown"
     if tenant_url and (token or session):
-        client = NetskopeClient(base_url=tenant_url, api_token=token, ci_session=session)
+        from netskope_cli.core.config import get_ca_bundle
+
+        ca_bundle = get_ca_bundle(profile=profile_name, cfg=cfg)
+        client = NetskopeClient(
+            base_url=tenant_url,
+            api_token=token,
+            ci_session=session,
+            verify=ca_bundle if ca_bundle else True,
+        )
         now = int(time.time())
         try:
             client.request(

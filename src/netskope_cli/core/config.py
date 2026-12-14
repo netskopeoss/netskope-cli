@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import re
+import ssl
 from pathlib import Path
 from typing import Any, Optional
 
@@ -506,6 +507,17 @@ def get_ca_bundle(
         return pcfg.ca_bundle
 
     return None
+
+
+def create_ssl_context(cafile: str) -> ssl.SSLContext:
+    """Create an SSLContext for a custom CA bundle.
+
+    Python 3.13+ enables ``VERIFY_X509_STRICT`` by default, which rejects
+    Netskope proxy CA certificates that omit the X.509 Key Usage extension.
+    """
+    ctx = ssl.create_default_context(cafile=cafile)
+    ctx.verify_flags &= ~getattr(ssl, "VERIFY_X509_STRICT", 0)
+    return ctx
 
 
 # ---------------------------------------------------------------------------

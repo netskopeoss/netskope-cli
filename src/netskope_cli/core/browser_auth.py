@@ -34,7 +34,9 @@ def _is_session_authenticated(
 
     # Convert a CA bundle path to an SSLContext (same approach as NetskopeClient).
     if isinstance(verify, str):
-        ssl_verify: bool | ssl.SSLContext = ssl.create_default_context(cafile=verify)
+        from netskope_cli.core.config import create_ssl_context
+
+        ssl_verify: bool | ssl.SSLContext = create_ssl_context(verify)
     else:
         ssl_verify = verify
 
