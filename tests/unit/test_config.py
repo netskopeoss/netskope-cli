@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ssl
 from pathlib import Path
 
+import certifi
 import pytest
 import toml
 
@@ -15,6 +17,7 @@ from netskope_cli.core.config import (
     cache_dir,
     config_dir,
     config_file_path,
+    create_ssl_context,
     data_dir,
     delete_session_cookie,
     get_active_profile,
@@ -297,3 +300,17 @@ class TestBuildBaseUrl:
 
     def test_strips_whitespace(self) -> None:
         assert _build_base_url("  tenant.goskope.com  ") == "https://tenant.goskope.com"
+
+
+# ---------------------------------------------------------------------------
+# create_ssl_context
+# ---------------------------------------------------------------------------
+
+
+class TestCreateSslContext:
+    def test_clears_verify_x509_strict(self) -> None:
+        ctx = create_ssl_context(certifi.where())
+        assert isinstance(ctx, ssl.SSLContext)
+        assert ctx.verify_mode == ssl.CERT_REQUIRED
+        strict_flag = getattr(ssl, "VERIFY_X509_STRICT", 0)
+        assert (ctx.verify_flags & strict_flag) == 0

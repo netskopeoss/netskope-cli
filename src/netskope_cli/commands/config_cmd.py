@@ -662,6 +662,7 @@ def test_config(
     from netskope_cli.core.config import (
         get_active_profile,
         get_api_token,
+        get_ca_bundle,
         get_session_cookie,
         get_tenant_url,
         load_config,
@@ -688,10 +689,12 @@ def test_config(
         console.print("[dim]Hint: Run `netskope config set-token` or `netskope auth login`.[/dim]")
         raise typer.Exit(code=1)
 
+    ca_bundle = get_ca_bundle(profile=active, cfg=cfg)
     client = NetskopeClient(
         base_url=base_url,
         api_token=api_token,
         ci_session=ci_session,
+        verify=ca_bundle if ca_bundle else True,
     )
 
     import time

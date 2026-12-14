@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Python 3.13 and later rejected the Netskope SSL inspection CA certificate, because it enables `VERIFY_X509_STRICT` and the certificate has no X.509 Key Usage extension. A custom CA bundle now clears that flag in every client, `ntsk status`, `ntsk tenant`, `ntsk config test`, `ntsk docs search` and the version check.
+
 ## [1.5.1] - 2026-09-11
 
 ### Added

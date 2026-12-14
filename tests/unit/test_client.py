@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import ssl
 
+import certifi
 import httpx
 import pytest
 import respx
@@ -445,3 +447,12 @@ class TestContextManager:
         client = NetskopeClient(BASE_URL)
         await client.close()  # no-op, client was never opened
         assert client._client is None
+
+
+class TestSslContext:
+    def test_custom_ca_bundle_disables_strict_x509(self) -> None:
+        client = NetskopeClient(BASE_URL, verify=certifi.where())
+        assert isinstance(client._verify, ssl.SSLContext)
+        assert client._verify.verify_mode == ssl.CERT_REQUIRED
+        strict_flag = getattr(ssl, "VERIFY_X509_STRICT", 0)
+        assert (client._verify.verify_flags & strict_flag) == 0

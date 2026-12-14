@@ -176,7 +176,9 @@ class NetskopeClient:
         # deprecation warning for verify=<str>.
         self._verify: bool | ssl.SSLContext
         if isinstance(verify, str):
-            self._verify = ssl.create_default_context(cafile=verify)
+            from netskope_cli.core.config import create_ssl_context
+
+            self._verify = create_ssl_context(verify)
         else:
             self._verify = verify
         self._client: httpx.AsyncClient | None = None

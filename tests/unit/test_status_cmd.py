@@ -302,7 +302,7 @@ class TestStatusCLI:
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
         monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
 
-        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False):
+        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False, verify=True):
             return (
                 {
                     "alert_events_24h": 100,
@@ -339,7 +339,7 @@ class TestStatusCLI:
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
         monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
 
-        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False):
+        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False, verify=True):
             return (
                 {
                     "alert_events_24h": 100,
@@ -380,7 +380,7 @@ class TestStatusCLI:
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
         monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
 
-        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False):
+        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False, verify=True):
             return (
                 {
                     "alert_events_24h": 10,
@@ -430,7 +430,7 @@ class TestStatusCapped:
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
         monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
 
-        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False):
+        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False, verify=True):
             return self._metrics(capped), []
 
         with patch("netskope_cli.commands.status_cmd._gather_status", side_effect=mock_gather):
@@ -459,7 +459,7 @@ class TestStatusCapped:
         failed = {k: (False if k.endswith("_capped") else None) for k in self._metrics(False)}
         failed["publishers"] = {"total": None, "connected": None, "not_connected": None}
 
-        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False):
+        async def mock_gather(base_url, headers, time_params, cookies=None, extended=False, verify=True):
             return failed, ["/api/v2/events/datasearch/alert: HTTP 500"]
 
         with patch("netskope_cli.commands.status_cmd._gather_status", side_effect=mock_gather):
